@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Projeto WebXR - Three.js</title>
+    <style>
+        body { margin: 0; overflow: hidden; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { ARButton } from 'three/addons/webxr/ARButton.js';
+
+        // 1. Configuração da Cena e Câmera
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 20);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.xr.enabled = true; // Habilita o suporte a WebXR
+        document.body.appendChild(renderer.domElement);
+
+        // Adiciona o botão de "Entrar na RA" no rodapé
+        document.body.appendChild(ARButton.createButton(renderer));
+
+        // 2. Luz (Necessária para materiais Standard)
+        const light = new THREE.HemisphereLight(0xffffff, 0xbbbbff, 1);
+        scene.add(light);
+
+        // --- INÍCIO DAS SUAS MODIFICAÇÕES ---
+
+        // Modificação 1: Geometria Torus (Rosquinha)
+        const geometry = new THREE.TorusGeometry(0.1, 0.04, 16, 100);
+
+        // Modificação 2: Material com Wireframe (Aramado)
+        const material = new THREE.MeshStandardMaterial({ 
+            color: 0x00ff00, 
+            wireframe: true 
+        });
+
+        const cube = new THREE.Mesh(geometry, material);
+
+        // Modificação 3: Posição (Altura dos olhos e à frente do usuário)
+        cube.position.set(0, 1.6, -0.5);
+
+        // --- FIM DAS SUAS MODIFICAÇÕES ---
+
+        scene.add(cube);
+
+        // 3. Animação (Para o objeto não ficar estático)
+        function animate() {
+            renderer.setAnimationLoop(() => {
+                cube.rotation.x += 0.01;
+                cube.rotation.y += 0.01;
+                renderer.render(scene, camera);
+            });
+        }
+
+        // Ajuste de tela caso o celular mude de posição
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
